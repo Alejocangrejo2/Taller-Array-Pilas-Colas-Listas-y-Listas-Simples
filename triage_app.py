@@ -60,3 +60,28 @@ with st.form("registro"):
             st.success("Paciente " + nombre + " registrado correctamente.")
         else:
             st.error("Por favor completa el nombre y motivo de consulta.")
+    
+st.divider()
+
+st.header("Pacientes en Espera")
+
+if st.session_state.pacientes:
+    df = pd.DataFrame(st.session_state.pacientes)
+    df = df.sort_values("Nivel")
+
+    col1, col2, col3, col4 = st.columns(4)
+    col1.metric("Total pacientes", len(df))
+    col2.metric("Nivel 1 (Inmediato)", len(df[df["Nivel"] == 1]))
+    col3.metric("Nivel 2 (Muy urgente)", len(df[df["Nivel"] == 2]))
+    col4.metric("En espera", len(df[df["Estado"] == "En espera"]))
+
+    st.dataframe(
+        df[["ID", "Nombre", "Edad", "Triage", "Motivo", "Presion", "FC", "Temp", "Hora", "Estado"]],
+        use_container_width=True,
+        hide_index=True,
+    )
+
+
+
+
+
