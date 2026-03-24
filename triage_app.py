@@ -81,7 +81,27 @@ if st.session_state.pacientes:
         hide_index=True,
     )
 
+st.subheader("Gestionar paciente")
+    ids = df[df["Estado"] == "En espera"]["ID"].tolist()
+    if ids:
+        pid = st.selectbox("Selecciona ID del paciente", ids)
+        col_a, col_b = st.columns(2)
+        if col_a.button("Marcar como Atendido"):
+            for p in st.session_state.pacientes:
+                if p["ID"] == pid:
+                    p["Estado"] = "Atendido"
+            st.rerun()
+        if col_b.button("Eliminar paciente"):
+            st.session_state.pacientes = [p for p in st.session_state.pacientes if p["ID"] != pid]
+            st.rerun()
+    else:
+        st.info("No hay pacientes en espera.")
+else:
+    st.info("No hay pacientes registrados aun.")
 
-
-
-
+if st.session_state.pacientes:
+    st.divider()
+    st.header("Resumen por nivel de triage")
+    df_stats = pd.DataFrame(st.session_state.pacientes)
+    conteo = df_stats.groupby("Triage").size().reset_index(name="Cantidad")
+    st.bar_chart(conteo.set_index("Triage"))
